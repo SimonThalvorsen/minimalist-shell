@@ -1,10 +1,54 @@
 #include "../include/builtins.h"
+#include <dirent.h>
+#include <stdio.h>
 #include <string.h>
 
-int builtin_is(const char *cmd) {
-  if (strcmp(cmd, "ls") == 0) {
+enum builtin_cmd builtin_is(const char *cmd) {
+  if (strcmp(cmd, "ls") == 0)
+    return BUILTIN_LS;
+
+  if (strcmp(cmd, "cd") == 0)
+    return BUILTIN_CD;
+
+  if (strcmp(cmd, "pwd") == 0)
+    return BUILTIN_PWD;
+
+  return BUILTIN_NONE;
+}
+
+int builtin_execute(enum builtin_cmd cmd, char **args) {
+  switch (cmd) {
+  // case BUILTIN_CD:
+  //   return builtin_cd(args);
+  // case BUILTIN_PWD:
+  //   return builtin_pwd(args);
+  case BUILTIN_LS:
+    return builtin_ls(args);
+  default:
     return 1;
   }
+}
 
-  return -1;
+int builtin_ls(char **args) {
+  // Inspiration found here:
+  // https://www.geeksforgeeks.org/c/c-program-list-files-sub-directories-directory/
+  struct dirent *de;
+	char* path = ".";
+  int num_args = 0;
+  for (; args[num_args] != NULL; num_args++)
+    ;
+	if (num_args > 1) path = args[1];
+
+  DIR *dr = opendir(path);
+
+  if (dr == NULL) {
+    printf("Could not open current directory");
+    return 0;
+  }
+
+  while ((de = readdir(dr)) != NULL)
+    printf("%s\n", de->d_name);
+
+  closedir(dr);
+  return 0;
 }

@@ -1,4 +1,5 @@
 #include "../include/shell.h"
+#include "../include/builtins.h"
 #include "../include/utils.h"
 #include <errno.h>
 #include <stdio.h>
@@ -34,29 +35,38 @@ void free_tokens(char **tokens) {
   free(tokens);
 }
 
+
+
 void shell_loop() {
-  printf("$");
   char resp[SHELL_INPUT_MAX];
+  char **args;
+  enum builtin_cmd to_run;
+  int num_args = 0;
+
+  printf("$");
+
+
   if (fgets(resp, SHELL_INPUT_MAX, stdin) == NULL) {
     printf("Exiting... EOF / CTRL+D");
-    exit(0);
+    exit(0);  
   }
 
-  char **args = shell_parse_line(resp);
-  int num_args = 0;
+  args = shell_parse_line(resp);
+  num_args = 0;
   for (; args[num_args] != NULL; num_args++)
     ;
+  if (!num_args)
+    return;
 
-  if (args[0] && strcmp(args[0], "exit") == 0) {
-    free_tokens(args);
-    exit(EXIT_SUCCESS);
-  }
-  if (num_args>1 && strcmp(args[1], "Hei") == 0) {
-    printf("HEI GUTT\n");
-  }
-  if (num_args>1 && (strcmp(args[0], "Hei") == 0) && (strcmp(args[1], "kjekken!")) == 0) {
-    printf("Hei QT3.14\n");
-  }
+	for (int i=0; i<num_args; ++i){
+		printf("%s\n", args[i]);
+
+	}
+  to_run = builtin_is(args[0]);
+  //
+  builtin_execute(to_run, args);
+
+  free_tokens(args);
 }
 
 int main(void) {
