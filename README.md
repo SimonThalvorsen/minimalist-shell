@@ -1,2 +1,7 @@
-# minimalist-shell
-Minimalist shell written in C, interview takehome
+## SSH - {S}imon{SH}ell
+A simple shell created as a takehome assignment, written in C.
+
+---
+
+
+        
