@@ -2,6 +2,7 @@
 #include <dirent.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 enum builtin_cmd builtin_is(const char *cmd) {
   if (strcmp(cmd, "ls") == 0)
@@ -20,13 +21,23 @@ int builtin_execute(enum builtin_cmd cmd, char **args) {
   switch (cmd) {
   // case BUILTIN_CD:
   //   return builtin_cd(args);
-  // case BUILTIN_PWD:
-  //   return builtin_pwd(args);
+  case BUILTIN_PWD:
+    return builtin_pwd(args);
   case BUILTIN_LS:
     return builtin_ls(args);
   default:
     return 1;
   }
+}
+int builtin_pwd() {
+  char cwd[PATH_MAX];
+  if (getcwd(cwd, sizeof(cwd))) {
+    printf("%s\n", cwd);
+  } else {
+    perror("getcwd() error");
+    return 1;
+  }
+  return 0;
 }
 
 int builtin_ls(char **args) {
@@ -43,8 +54,8 @@ int builtin_ls(char **args) {
   DIR *dr = opendir(path);
 
   if (dr == NULL) {
-    printf("Could not open current directory");
-    return 0;
+    printf("Could not list directory: %s\n", path);
+    return 1;
   }
 
   while ((de = readdir(dr)) != NULL) {
