@@ -58,12 +58,8 @@ void shell_loop() {
   if (!num_args)
     return;
 
-	for (int i=0; i<num_args; ++i){
-		printf("%s\n", args[i]);
-
-	}
   to_run = builtin_is(args[0]);
-  //
+
   builtin_execute(to_run, args);
 
   free_tokens(args);
