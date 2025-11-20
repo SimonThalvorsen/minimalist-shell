@@ -19,16 +19,32 @@ enum builtin_cmd builtin_is(const char *cmd) {
 
 int builtin_execute(enum builtin_cmd cmd, char **args) {
   switch (cmd) {
-  // case BUILTIN_CD:
-  //   return builtin_cd(args);
+  case BUILTIN_CD:
+    return builtin_cd(args);
   case BUILTIN_PWD:
-    return builtin_pwd(args);
+    return builtin_pwd();
   case BUILTIN_LS:
     return builtin_ls(args);
   default:
     return 1;
   }
 }
+
+int builtin_cd(char **args) {
+  char *path = ".";
+  int num_args = 0;
+  for (; args[num_args] != NULL; num_args++)
+    ;
+  if (num_args > 1)
+    path = args[1];
+
+  if (chdir(path)) {
+    printf("could not change directory, invalid path: %s\n", path);
+    return 1;
+  }
+  return 0;
+}
+
 int builtin_pwd() {
   char cwd[PATH_MAX];
   if (getcwd(cwd, sizeof(cwd))) {
@@ -59,7 +75,7 @@ int builtin_ls(char **args) {
   }
 
   while ((de = readdir(dr)) != NULL) {
-    (de->d_type == 4) ? // type DIR
+    (de->d_type == 4) ? // type DIR, use globally defined, missing import ig
         printf("\033[0;34m%s\033[0m\n", de->d_name)
                       : printf("%s\n", de->d_name);
   }
