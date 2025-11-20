@@ -33,11 +33,12 @@ int builtin_ls(char **args) {
   // Inspiration found here:
   // https://www.geeksforgeeks.org/c/c-program-list-files-sub-directories-directory/
   struct dirent *de;
-	char* path = ".";
+  char *path = ".";
   int num_args = 0;
   for (; args[num_args] != NULL; num_args++)
     ;
-	if (num_args > 1) path = args[1];
+  if (num_args > 1)
+    path = args[1];
 
   DIR *dr = opendir(path);
 
@@ -46,8 +47,11 @@ int builtin_ls(char **args) {
     return 0;
   }
 
-  while ((de = readdir(dr)) != NULL)
-    printf("%s\n", de->d_name);
+  while ((de = readdir(dr)) != NULL) {
+    (de->d_type == 4) ? // type DIR
+        printf("\033[0;34m%s\033[0m\n", de->d_name)
+                      : printf("%s\n", de->d_name);
+  }
 
   closedir(dr);
   return 0;
