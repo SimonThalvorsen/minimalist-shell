@@ -1,73 +1,61 @@
 #include "../include/shell.h"
 #include "../include/builtins.h"
 #include "../include/utils.h"
-#include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <sys/types.h>
+#include <unistd.h>
 
-char **shell_parse_line(char *line) {
-  line[strcspn(line, "\n")] = 0;
+void shell_execute(char **args) {
+  int num_args;
 
-  int bufsz = 64;
-  int pos = 0;
-
-  char **tokens = malloc(bufsz * sizeof(char *));
-  if (!tokens) {
-    strerror(errno);
-    exit(EXIT_FAILURE);
-  }
-
-  char *token = strtok(line, " \t");
-  while (token != NULL) {
-    tokens[pos++] = _strdup(token);
-    token = strtok(NULL, " \t");
-  }
-  tokens[pos] = NULL;
-
-  return tokens;
-}
-
-void free_tokens(char **tokens) {
-  for (int i = 0; tokens[i] != NULL; i++) {
-    free(tokens[i]);
-  }
-  free(tokens);
-}
-
-
-
-void shell_loop() {
-  char resp[SHELL_INPUT_MAX];
-  char **args;
-  enum builtin_cmd to_run;
-  int num_args = 0;
-
-  printf("$");
-
-
-  if (fgets(resp, SHELL_INPUT_MAX, stdin) == NULL) {
-    printf("Exiting... EOF / CTRL+D");
-    exit(0);  
-  }
-
-  args = shell_parse_line(resp);
   num_args = 0;
   for (; args[num_args] != NULL; num_args++)
     ;
   if (!num_args)
     return;
 
-  to_run = builtin_is(args[0]);
+  pid_t pid = fork();
+}
 
-  builtin_execute(to_run, args);
+void shell_loop() {
+  char resp[SHELL_INPUT_MAX];
+  char **args;
+  enum builtin_cmd to_run;
+  int num_args;
 
-  free_tokens(args);
+  while (1) {
+    num_args = 0;
+
+    printf("$");
+		fflush(stdout);
+
+    if (fgets(resp, SHELL_INPUT_MAX, stdin) == NULL) {
+      return;
+    }
+
+    args = shell_parse_line(resp);
+    num_args = 0;
+    for (; args[num_args] != NULL; num_args++)
+      ;
+    if (!num_args)
+      continue;
+
+    to_run = builtin_is(args[0]);
+    if (to_run == BUILTIN_EXIT) {
+      free_tokens(args);
+			printf("EOF / CTRL+D\n");
+      return;
+    }
+
+    (to_run != BUILTIN_NONE) ? builtin_execute(to_run, args)
+                             : shell_execute(args);
+
+    free_tokens(args);
+  }
 }
 
 int main(void) {
-  while (1) {
-    shell_loop();
-  }
+  shell_loop();
+  printf("Exiting...");
   return 0;
 }

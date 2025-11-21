@@ -5,6 +5,8 @@
 #include <unistd.h>
 
 enum builtin_cmd builtin_is(const char *cmd) {
+  if (strcmp(cmd, "exit") == 0)
+    return BUILTIN_EXIT;
   if (strcmp(cmd, "ls") == 0)
     return BUILTIN_LS;
 
@@ -39,7 +41,7 @@ int builtin_cd(char **args) {
     path = args[1];
 
   if (chdir(path)) {
-    printf("could not change directory, invalid path: %s\n", path);
+    printf("cd: The directory “%s” does not exist.\n", path);
     return 1;
   }
   return 0;
@@ -57,8 +59,6 @@ int builtin_pwd() {
 }
 
 int builtin_ls(char **args) {
-  // Inspiration found here:
-  // https://www.geeksforgeeks.org/c/c-program-list-files-sub-directories-directory/
   struct dirent *de;
   char *path = ".";
   int num_args = 0;
@@ -70,13 +70,13 @@ int builtin_ls(char **args) {
   DIR *dr = opendir(path);
 
   if (dr == NULL) {
-    printf("Could not list directory: %s\n", path);
+    printf("\"%s\": No such file or directory exists.\n", path);
     return 1;
   }
 
   while ((de = readdir(dr)) != NULL) {
-    (de->d_type == 4) ? // type DIR, use globally defined, missing import ig
-        printf("\033[0;34m%s\033[0m\n", de->d_name)
+    (de->d_type == 4) ? // type DIR, use globally defined, missing import TODO
+        printf("\033[0;34m%s\033[0m\n", de->d_name) // Colour blue
                       : printf("%s\n", de->d_name);
   }
 

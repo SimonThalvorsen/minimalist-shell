@@ -5,7 +5,7 @@
 
 void shell_loop(void);
 
-int shell_execute(char **args);
+void shell_execute(char **args);
 
 char **shell_parse_line(char *line);
 

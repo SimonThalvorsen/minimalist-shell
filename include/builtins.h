@@ -7,6 +7,7 @@ enum builtin_cmd {
   BUILTIN_CD,
   BUILTIN_PWD,
   BUILTIN_LS,
+	BUILTIN_EXIT,
 };
 
 enum builtin_cmd builtin_is(const char *cmd);
