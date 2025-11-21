@@ -2,11 +2,15 @@
 #include "../include/builtins.h"
 #include "../include/utils.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 void shell_execute(char **args) {
   int num_args;
+  pid_t pid;
+  int status;
 
   num_args = 0;
   for (; args[num_args] != NULL; num_args++)
@@ -14,7 +18,17 @@ void shell_execute(char **args) {
   if (!num_args)
     return;
 
-  pid_t pid = fork();
+  pid = fork();
+  if (pid == 0) { // Child
+    if (execvp(args[0], args) == -1) {
+      perror("execvp");
+    }
+    exit(1); // execvp failed, kill the child
+  } else if (pid > 0) {
+    waitpid(pid, &status, 0);
+  } else {
+    perror("fork");
+  }
 }
 
 void shell_loop() {
@@ -27,9 +41,10 @@ void shell_loop() {
     num_args = 0;
 
     printf("$");
-		fflush(stdout);
+    fflush(stdout);
 
     if (fgets(resp, SHELL_INPUT_MAX, stdin) == NULL) {
+      printf("EOF / CTRL+D\n");
       return;
     }
 
@@ -43,7 +58,6 @@ void shell_loop() {
     to_run = builtin_is(args[0]);
     if (to_run == BUILTIN_EXIT) {
       free_tokens(args);
-			printf("EOF / CTRL+D\n");
       return;
     }
 
@@ -56,6 +70,6 @@ void shell_loop() {
 
 int main(void) {
   shell_loop();
-  printf("Exiting...");
+  printf("Exiting...\n");
   return 0;
 }
