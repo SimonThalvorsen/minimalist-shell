@@ -16,6 +16,8 @@ enum builtin_cmd builtin_is(const char *cmd) {
   if (strcmp(cmd, "pwd") == 0)
     return BUILTIN_PWD;
 
+  if (strcmp(cmd, "$?") == 0)
+    return BUILTIN_EXCODE;
   return BUILTIN_NONE;
 }
 

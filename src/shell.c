@@ -7,6 +7,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+int last_exit_code = 0;
+
 void shell_execute(char **args) {
   int num_args;
   pid_t pid;
@@ -23,9 +25,10 @@ void shell_execute(char **args) {
     if (execvp(args[0], args) == -1) {
       perror("execvp");
     }
-    exit(1); // execvp failed, kill the child
+    exit(1);
   } else if (pid > 0) {
     waitpid(pid, &status, 0);
+    last_exit_code = WEXITSTATUS(status);
   } else {
     perror("fork");
   }
@@ -60,9 +63,12 @@ void shell_loop() {
       free_tokens(args);
       return;
     }
-
-    (to_run != BUILTIN_NONE) ? builtin_execute(to_run, args)
-                             : shell_execute(args);
+    if (to_run == BUILTIN_EXCODE) {
+      printf("exit code: %d\n", last_exit_code);
+    } else {
+      (to_run != BUILTIN_NONE) ? builtin_execute(to_run, args)
+                               : shell_execute(args);
+    }
 
     free_tokens(args);
   }
