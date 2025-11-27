@@ -41,6 +41,7 @@ Use `$?` to check the exit code of the last command:
 
 ```
 $ ls asd
+"asd": No such file or directory exists.
 $ $?
 exit code: 1
 $ tests/neg1
