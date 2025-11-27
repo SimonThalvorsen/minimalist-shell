@@ -1,6 +1,6 @@
 <h1 style="margin-bottom: 0.2em;">SSH - {S}imon{SH}ell</h1>
-<sub>*(Not to be confused with SSH the secure shell)*</sub>
----
+<sub>*(Not to be confused with SSH, the secure shell)</sub>
+
 A simple shell created as a takehome assignment, written in C.
 
 ---
