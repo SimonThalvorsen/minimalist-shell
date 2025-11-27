@@ -3,6 +3,7 @@
 #include "../include/utils.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -21,6 +22,7 @@ int shell_execute(char **args) {
   int num_args;
   pid_t pid;
   int status;
+  int bg_proc;
 
   num_args = 0;
   for (; args[num_args] != NULL; num_args++)
@@ -28,15 +30,29 @@ int shell_execute(char **args) {
   if (!num_args)
     return -1;
 
+  bg_proc = 0;
+  if (strcmp(args[num_args - 1], "&") == 0) {
+		free(args[num_args-1]); // Update null-terminator
+    args[num_args - 1] = NULL;
+    bg_proc = 1;
+  }
+
   pid = fork();
   if (pid == 0) { // Child
+
     if (execvp(args[0], args) == -1) {
       perror("execvp");
     }
     exit(1);
   } else if (pid > 0) {
-    waitpid(pid, &status, 0);
-    return WEXITSTATUS(status);
+
+    if (!bg_proc) {
+      waitpid(pid, &status, 0);
+      return WEXITSTATUS(status);
+    } else {
+      return 0;
+    }
+
   } else {
     perror("fork");
     return -1;

@@ -11,6 +11,8 @@ A simple shell created as a takehome assignment, written in C.
 - **External program execution**: Fork and execute any system command with respect to path
 - **Directory navigation**: Change directories and list contents with color-coded output
 - **Exit code tracking**: Check the exit status of the last executed command
+- **Run programs in background**: Run programs as a background-process using & at the end of arguments
+    - Does not currently have a job-list to show running background-processes, assumes they will exit naturally
 
 ## Building
 
@@ -52,6 +54,5 @@ exit code: 255
 ## TODO
 - Testing
 - Piping output using |
-- Allow programs to be ran in background using &
 
         
