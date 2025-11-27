@@ -72,11 +72,11 @@ static int shell_execute(char **args) {
  */
 static void shell_loop() {
   char resp[SHELL_INPUT_MAX];
-  char **args;
   enum builtin_cmd to_run;
-  int num_args;
 
   while (1) {
+    int num_args;
+    char **args;
     num_args = 0;
 
     printf("$");

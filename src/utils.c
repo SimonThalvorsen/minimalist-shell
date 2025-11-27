@@ -43,7 +43,8 @@ char **shell_parse_line(char *line) {
     exit(EXIT_FAILURE);
   }
 
-  char *token = strtok(line, " \t");
+  char const *token;
+  token = strtok(line, " \t");
   while (token != NULL) {
     tokens[pos++] = _strdup(token);
     token = strtok(NULL, " \t");

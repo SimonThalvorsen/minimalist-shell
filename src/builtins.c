@@ -98,7 +98,7 @@ static int builtin_pwd() {
  */
 
 static int builtin_ls(char **args) {
-  struct dirent *de;
+  struct dirent const *de;
   char *path = ".";
   int num_args = 0;
   for (; args[num_args] != NULL; num_args++)
