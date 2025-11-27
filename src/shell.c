@@ -9,7 +9,7 @@
 
 int last_exit_code = 0;
 
-void shell_execute(char **args) {
+int shell_execute(char **args) {
   int num_args;
   pid_t pid;
   int status;
@@ -18,7 +18,7 @@ void shell_execute(char **args) {
   for (; args[num_args] != NULL; num_args++)
     ;
   if (!num_args)
-    return;
+    return -1;
 
   pid = fork();
   if (pid == 0) { // Child
@@ -28,10 +28,12 @@ void shell_execute(char **args) {
     exit(1);
   } else if (pid > 0) {
     waitpid(pid, &status, 0);
-    last_exit_code = WEXITSTATUS(status);
+    return WEXITSTATUS(status);
   } else {
     perror("fork");
+    return -1;
   }
+  return 0;
 }
 
 void shell_loop() {
@@ -55,8 +57,10 @@ void shell_loop() {
     num_args = 0;
     for (; args[num_args] != NULL; num_args++)
       ;
-    if (!num_args)
+    if (!num_args) {
+      free_tokens(args);
       continue;
+    }
 
     to_run = builtin_is(args[0]);
     if (to_run == BUILTIN_EXIT) {
@@ -66,8 +70,8 @@ void shell_loop() {
     if (to_run == BUILTIN_EXCODE) {
       printf("exit code: %d\n", last_exit_code);
     } else {
-      (to_run != BUILTIN_NONE) ? builtin_execute(to_run, args)
-                               : shell_execute(args);
+      last_exit_code = (to_run != BUILTIN_NONE) ? builtin_execute(to_run, args)
+                                                : shell_execute(args);
     }
 
     free_tokens(args);
