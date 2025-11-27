@@ -12,7 +12,7 @@
  *
  * Return: Pointer to newly allocated string
  */
-char *_strdup(const char *s) {
+static char *_strdup(const char *s) {
   char *copy = malloc(strlen(s) + 1);
   if (!copy) {
     fprintf(stderr, "Allocation error\n");
@@ -39,7 +39,7 @@ char **shell_parse_line(char *line) {
 
   char **tokens = malloc(bufsz * sizeof(char *));
   if (!tokens) {
-    strerror(errno);
+    perror(strerror(errno));
     exit(EXIT_FAILURE);
   }
 

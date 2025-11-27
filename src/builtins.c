@@ -4,6 +4,10 @@
 #include <string.h>
 #include <unistd.h>
 
+static int builtin_cd(char **args);
+static int builtin_pwd(void);
+static int builtin_ls(char **args);
+
 /**
  * builtin_is - Determines if the given command is a built-in shell command
  * @cmd: The command string to check
@@ -53,7 +57,7 @@ int builtin_execute(enum builtin_cmd cmd, char **args) {
  *
  * Return: 0 on success, 1 on failure
  */
-int builtin_cd(char **args) {
+static int builtin_cd(char **args) {
   char *path = ".";
   int num_args = 0;
   for (; args[num_args] != NULL; num_args++)
@@ -73,7 +77,7 @@ int builtin_cd(char **args) {
  *
  * Return: 0 on success, 1 on failure
  */
-int builtin_pwd() {
+static int builtin_pwd() {
   char cwd[PATH_MAX];
   if (getcwd(cwd, sizeof(cwd))) {
     printf("%s\n", cwd);
@@ -93,7 +97,7 @@ int builtin_pwd() {
  * Return: 0 on success, 1 on failure
  */
 
-int builtin_ls(char **args) {
+static int builtin_ls(char **args) {
   struct dirent *de;
   char *path = ".";
   int num_args = 0;

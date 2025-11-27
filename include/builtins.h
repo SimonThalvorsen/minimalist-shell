@@ -15,8 +15,4 @@ enum builtin_cmd builtin_is(const char *cmd);
 
 int builtin_execute(enum builtin_cmd cmd, char **args);
 
-int builtin_cd(char **args);
-int builtin_pwd();
-int builtin_ls(char **args);
-
 #endif

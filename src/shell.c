@@ -8,6 +8,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+static int shell_execute(char **args);
+static void shell_loop();
 int last_exit_code = 0;
 
 /**
@@ -18,7 +20,7 @@ int last_exit_code = 0;
  *
  * Return: Exit code of command, or -1 on error
  */
-int shell_execute(char **args) {
+static int shell_execute(char **args) {
   int num_args;
   pid_t pid;
   int status;
@@ -32,7 +34,7 @@ int shell_execute(char **args) {
 
   bg_proc = 0;
   if (strcmp(args[num_args - 1], "&") == 0) {
-		free(args[num_args-1]); // Update null-terminator
+    free(args[num_args - 1]); // Update null-terminator
     args[num_args - 1] = NULL;
     bg_proc = 1;
   }
@@ -68,7 +70,7 @@ int shell_execute(char **args) {
  *
  * Return: void
  */
-void shell_loop() {
+static void shell_loop() {
   char resp[SHELL_INPUT_MAX];
   char **args;
   enum builtin_cmd to_run;
