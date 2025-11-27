@@ -4,6 +4,12 @@
 #include <string.h>
 #include <unistd.h>
 
+/**
+ * builtin_is - Determines if the given command is a built-in shell command
+ * @cmd: The command string to check
+ *
+ * Return: enum builtin_cmd value corresponding to the command, or BUILTIN_NONE
+ */
 enum builtin_cmd builtin_is(const char *cmd) {
   if (strcmp(cmd, "exit") == 0)
     return BUILTIN_EXIT;
@@ -21,6 +27,13 @@ enum builtin_cmd builtin_is(const char *cmd) {
   return BUILTIN_NONE;
 }
 
+/**
+ * builtin_execute - Executes a built-in command
+ * @cmd: The builtin command enum type to execute
+ * @args: Array of arguments for the command
+ *
+ * Return: Exit status of the command
+ */
 int builtin_execute(enum builtin_cmd cmd, char **args) {
   switch (cmd) {
   case BUILTIN_CD:
@@ -34,6 +47,12 @@ int builtin_execute(enum builtin_cmd cmd, char **args) {
   }
 }
 
+/**
+ * builtin_cd - Changes the current working directory
+ * @args: Array of arguments where args[1] is the target directory
+ *
+ * Return: 0 on success, 1 on failure
+ */
 int builtin_cd(char **args) {
   char *path = ".";
   int num_args = 0;
@@ -49,6 +68,11 @@ int builtin_cd(char **args) {
   return 0;
 }
 
+/**
+ * builtin_pwd - Prints the current working directory
+ *
+ * Return: 0 on success, 1 on failure
+ */
 int builtin_pwd() {
   char cwd[PATH_MAX];
   if (getcwd(cwd, sizeof(cwd))) {
@@ -59,6 +83,15 @@ int builtin_pwd() {
   }
   return 0;
 }
+
+/**
+ * builtin_ls - Lists contents of a directory
+ * @args: Array of arguments where args[1] is the target directory (optional)
+ *
+ * Directories are printed in blue, files in default color.
+ *
+ * Return: 0 on success, 1 on failure
+ */
 
 int builtin_ls(char **args) {
   struct dirent *de;

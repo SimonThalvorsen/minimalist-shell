@@ -9,6 +9,14 @@
 
 int last_exit_code = 0;
 
+/**
+ * shell_execute - Runs a command in a child process
+ * @args: Argument vector (null-terminated)
+ *
+ * Forks, execs the given command, waits for it to finish.
+ *
+ * Return: Exit code of command, or -1 on error
+ */
 int shell_execute(char **args) {
   int num_args;
   pid_t pid;
@@ -36,6 +44,14 @@ int shell_execute(char **args) {
   return 0;
 }
 
+/**
+ * shell_loop - Main REPL loop of the shell
+ *
+ * Reads input, tokenizes, handles builtins, or executes commands.
+ * Updates last_exit_code and exits on EOF or "exit".
+ *
+ * Return: void
+ */
 void shell_loop() {
   char resp[SHELL_INPUT_MAX];
   char **args;
@@ -78,6 +94,13 @@ void shell_loop() {
   }
 }
 
+/**
+ * main: Entry point of the shell
+ *
+ * Starts the REPL loop and prints exit message on return.
+ *
+ * Return: Always 0
+ */
 int main(void) {
   shell_loop();
   printf("Exiting...\n");
